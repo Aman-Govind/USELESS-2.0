@@ -62,19 +62,19 @@
     opacity: 0.3;
   }
 
-/* ...existing code... */
+
 h1 {
   font-family: 'Noto Sans Malayalam', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-weight: 700;
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-size: clamp(5.5rem, 4vw, 2.25rem);
   margin: 0;
   letter-spacing: -0.025em;
-  color: white;
+  color: rgb(22, 11, 86);
   text-shadow: 0 2px 4px rgba(0,0,0,0.1);
   position: relative;
   z-index: 1;
 }
-/* ...existing code... */
+
 
   .controls {
     display: flex;
@@ -390,7 +390,7 @@ h1 {
     animation: slideInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Apple-Inspired Minimal Opening Animation */
+  /* Video Opening Animation */
   .animation-overlay {
     position: fixed;
     top: 0;
@@ -402,211 +402,32 @@ h1 {
     justify-content: center;
     z-index: 10000;
     overflow: hidden;
+    background-color: #000;
   }
 
-  .animation-overlay.fade-out {
-    animation: fadeOut 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  }
-
-  /* Soft pastel gradient background */
-  .gradient-background {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, 
-      #f8fafc 0%, 
-      #f1f5f9 25%, 
-      #e2e8f0 50%, 
-      #cbd5e1 75%, 
-      #94a3b8 100%);
-    opacity: 1;
-    animation: backgroundFade 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  }
-
-  /* Floating abstract shapes */
-  .floating-shapes {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-
-  .shape {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0;
-    filter: blur(40px);
-    animation: floatShape 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  }
-
-  .shape-1 {
-    width: 200px;
-    height: 200px;
-    background: rgba(139, 92, 246, 0.1);
-    top: 20%;
-    left: 15%;
-    animation-delay: 0.2s;
-  }
-
-  .shape-2 {
-    width: 150px;
-    height: 150px;
-    background: rgba(59, 130, 246, 0.1);
-    top: 60%;
-    right: 20%;
-    animation-delay: 0.4s;
-  }
-
-  .shape-3 {
-    width: 120px;
-    height: 120px;
-    background: rgba(16, 185, 129, 0.1);
-    bottom: 30%;
-    left: 25%;
-    animation-delay: 0.6s;
-  }
-
-  .shape-4 {
-    width: 180px;
-    height: 180px;
-    background: rgba(245, 158, 11, 0.1);
-    top: 35%;
-    right: 35%;
-    animation-delay: 0.8s;
-  }
-
-  /* Growing circle mask */
-  .circle-mask {
+  #intro-video {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 0;
-    height: 0;
-    background: radial-gradient(circle, 
-      rgba(255, 255, 255, 0.02) 0%, 
-      rgba(255, 255, 255, 0.05) 50%, 
-      rgba(255, 255, 255, 0.1) 100%);
-    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     transform: translate(-50%, -50%);
-    animation: circleGrow 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-    z-index: 50;
   }
 
-  /* Title container */
-  .title-container {
-    position: absolute;
-    text-align: center;
-    z-index: 100;
-    opacity: 0;
-    transform: scale(0.95) translateY(10px);
-    animation: titleAppear 1.2s cubic-bezier(0.25, 1, 0.5, 1) 0.8s forwards;
+  .animation-overlay.scale-out {
+    animation: scaleOutReveal 1.2s cubic-bezier(0.7, 0, 0.3, 1) forwards;
   }
 
-  .malayalam-title {
-    font-family: 'Noto Sans Malayalam', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: clamp(3rem, 8vw, 5.5rem);
-    font-weight: 600;
-    color: #ffffff;
-    margin: 0;
-    letter-spacing: 0.02em;
-    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-    animation: titleScale 2s cubic-bezier(0.25, 1, 0.5, 1) 1.5s forwards;
-  }
-
-  .subtitle {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: clamp(0.85rem, 2vw, 1.1rem);
-    font-weight: 400;
-    color: rgba(255, 255, 255, 0.8);
-    margin: 12px 0 0 0;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    opacity: 0.9;
-  }
-
-  /* Apple-style Animation Keyframes */
-  @keyframes backgroundFade {
-    0% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { opacity: 0; }
-  }
-
-  @keyframes floatShape {
-    0% { 
-      opacity: 0; 
-      transform: translateY(20px) scale(0.8); 
-    }
-    40% { 
-      opacity: 1; 
-      transform: translateY(0) scale(1); 
-    }
-    70% { 
-      opacity: 1; 
-      transform: translateY(-10px) scale(1.05); 
-    }
-    100% { 
-      opacity: 0; 
-      transform: translateY(-30px) scale(0.9); 
-    }
-  }
-
-  @keyframes circleGrow {
-    0% { 
-      width: 0; 
-      height: 0; 
-      opacity: 0; 
-    }
-    30% { 
-      width: 300px; 
-      height: 300px; 
-      opacity: 0.3; 
-    }
-    70% { 
-      width: 800px; 
-      height: 800px; 
-      opacity: 0.6; 
-    }
-    100% { 
-      width: 200vmax; 
-      height: 200vmax; 
-      opacity: 1; 
-    }
-  }
-
-  @keyframes titleAppear {
+  @keyframes scaleOutReveal {
     0% {
-      opacity: 0;
-      transform: scale(0.95) translateY(10px);
+      transform: scale(1);
+      opacity: 1;
     }
     100% {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-
-  @keyframes titleScale {
-    0% { 
-      transform: scale(1); 
-    }
-    50% { 
-      transform: scale(1.02); 
-    }
-    100% { 
-      transform: scale(1.05); 
-      opacity: 0; 
-    }
-  }
-
-  @keyframes fadeOut {
-    0% { 
-      opacity: 1; 
-      visibility: visible; 
-    }
-    100% { 
-      opacity: 0; 
-      visibility: hidden; 
+      transform: scale(15);
+      opacity: 0;
+      visibility: hidden;
     }
   }
 
@@ -618,71 +439,15 @@ h1 {
     pointer-events: none;
   }
 
-  /* Mobile responsiveness for animation */
-  @media (max-width: 768px) {
-    .malayalam-title {
-      font-size: clamp(2.5rem, 12vw, 4rem);
-      letter-spacing: 0.01em;
-    }
-
-    .subtitle {
-      font-size: clamp(0.75rem, 3vw, 0.95rem);
-      letter-spacing: 0.08em;
-    }
-
-    .shape {
-      filter: blur(30px);
-    }
-
-    .shape-1 { width: 150px; height: 150px; }
-    .shape-2 { width: 120px; height: 120px; }
-    .shape-3 { width: 100px; height: 100px; }
-    .shape-4 { width: 140px; height: 140px; }
-  }
-
-  @media (max-width: 480px) {
-    .malayalam-title {
-      font-size: clamp(2rem, 15vw, 3rem);
-    }
-
-    .subtitle {
-      font-size: clamp(0.7rem, 4vw, 0.85rem);
-    }
-
-    .shape {
-      filter: blur(25px);
-    }
-
-    .shape-1 { width: 120px; height: 120px; }
-    .shape-2 { width: 100px; height: 100px; }
-    .shape-3 { width: 80px; height: 80px; }
-    .shape-4 { width: 110px; height: 110px; }
-  }
 </style>
 </head>
 <body>
 
-<!-- Apple-Style Opening Animation -->
 <div id="opening-animation" class="animation-overlay">
-  <!-- Soft gradient background -->
-  <div class="gradient-background"></div>
-  
-  <!-- Animated abstract shapes -->
-  <div class="floating-shapes">
-    <div class="shape shape-1"></div>
-    <div class="shape shape-2"></div>
-    <div class="shape shape-3"></div>
-    <div class="shape shape-4"></div>
-  </div>
-  
-  <!-- Growing circle mask -->
-  <div class="circle-mask"></div>
-  
-  <!-- Title container -->
-  <div class="title-container">
-    <h1 class="malayalam-title">നേർവഴി</h1>
-    <p class="subtitle">Straight Line Path Finder</p>
-  </div>
+  <video autoplay muted loop playsinline id="intro-video">
+      <source src="intro.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+  </video>
 </div>
 
 <header>
@@ -743,24 +508,25 @@ h1 {
   });
 
   function startOpeningAnimation() {
-    // Apple-style animation sequence (total: 3 seconds)
+    // MODIFIED: Total animation time before scale-out increased to 5 seconds
     setTimeout(() => {
       const animationOverlay = document.getElementById('opening-animation');
       
-      // Start fade out
-      animationOverlay.classList.add('fade-out');
+      // Start scale out animation
+      animationOverlay.classList.add('scale-out');
       
-      // Initialize map and show main content
+      // Initialize map and show main content after scale-out starts
       setTimeout(() => {
         initializeMap();
         showMainContent();
         
-        // Remove animation overlay from DOM
+        // Remove animation overlay from DOM after scale-out is complete
+        // Matched timeout to animation duration (1.2s = 1200ms)
         setTimeout(() => {
           animationOverlay.remove();
-        }, 100);
+        }, 1200); 
       }, 300);
-    }, 3000); // Wait for 3-second animation to complete
+    }, 5000); // MODIFIED: Wait for 5-second video intro
   }
 
   function initializeMap() {
