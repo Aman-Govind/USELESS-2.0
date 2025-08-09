@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Straight Line Path Finder</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-color: #667eea;
+    --primary-dark: #5a6fd8;
+    --secondary-color: #764ba2;
+    --accent-color: #f093fb;
+    --success-color: #10b981;
+    --background-primary: #fefefe;
+    --background-secondary: #f8fafc;
+    --background-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+    --text-light: #9ca3af;
+    --border-color: #e5e7eb;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    background: var(--background-secondary);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    line-height: 1.6;
+  }
+
+  header {
+    text-align: center;
+    padding: 32px 20px 24px;
+    background: var(--background-gradient);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="60" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    margin: 0;
+    letter-spacing: -0.025em;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 1;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px 20px;
+    flex-wrap: wrap;
+    background: var(--background-primary);
+    box-shadow: var(--shadow-md);
+    z-index: 10;
+    position: relative;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  input {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-color);
+    outline: none;
+    width: 240px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: 500;
+    background: var(--background-primary);
+    color: var(--text-primary);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-sm);
+  }
+
+  input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  input::placeholder {
+    color: var(--text-light);
+  }
+
+  .transport-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  select {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-color);
+    outline: none;
+    min-width: 160px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: 500;
+    background: var(--background-primary);
+    color: var(--text-primary);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+  }
+
+  select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  select:hover {
+    border-color: var(--primary-color);
+  }
+
+  .speed-input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  #speed {
+    width: 120px;
+    padding-right: 50px;
+  }
+
+  .speed-unit {
+    position: absolute;
+    right: 14px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    pointer-events: none;
+    background: var(--background-primary);
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  button {
+    padding: 14px 28px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--background-gradient);
+    color: white;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    text-transform: none;
+    letter-spacing: 0.025em;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+    min-width: 140px;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  button:active {
+    transform: translateY(0);
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+
+  button:hover::before {
+    left: 100%;
+  }
+
+  #map {
+    flex: 1;
+    z-index: 1;
+    border-radius: 0;
+  }
+
+  .results-container {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .result-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 140px;
+  }
+
+  .result-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    background: rgba(255, 255, 255, 1);
+  }
+
+  .result-icon {
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 50%;
+    filter: grayscale(0.2);
+  }
+
+  .result-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .result-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .result-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+  }
+
+  /* Mobile Responsiveness */
+  @media (max-width: 768px) {
+    header {
+      padding: 24px 16px 20px;
+    }
+    
+    .controls {
+      padding: 20px 16px;
+      gap: 12px;
+    }
+    
+    input {
+      width: 100%;
+      max-width: 280px;
+    }
+    
+    select {
+      width: 100%;
+      max-width: 280px;
+      min-width: auto;
+    }
+    
+    .transport-controls {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .speed-input-container {
+      flex: 1;
+      max-width: 140px;
+    }
+    
+    #speed {
+      width: 100%;
+    }
+    
+    button {
+      width: 100%;
+      max-width: 280px;
+    }
+    
+    .results-container {
+      gap: 8px;
+      margin-top: 12px;
+    }
+    
+    .result-card {
+      flex: 1;
+      min-width: auto;
+      padding: 12px 16px;
+    }
+    
+    .result-icon {
+      width: 28px;
+      height: 28px;
+      font-size: 1rem;
+    }
+    
+    .result-value {
+      font-size: 1rem;
+    }
+  }
+
+  /* Small mobile screens */
+  @media (max-width: 480px) {
+    .controls {
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .results-container {
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+    
+    .result-card {
+      width: 100%;
+      max-width: 280px;
+    }
+  }
+
+  /* Animation for results appearing */
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .results-container[style*="flex"] {
+    animation: slideInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Apple-Inspired Minimal Opening Animation */
+  .animation-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    overflow: hidden;
+  }
+
+  .animation-overlay.fade-out {
+    animation: fadeOut 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  }
+
+  /* Soft pastel gradient background */
+  .gradient-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, 
+      #f8fafc 0%, 
+      #f1f5f9 25%, 
+      #e2e8f0 50%, 
+      #cbd5e1 75%, 
+      #94a3b8 100%);
+    opacity: 1;
+    animation: backgroundFade 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  }
+
+  /* Floating abstract shapes */
+  .floating-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    filter: blur(40px);
+    animation: floatShape 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  }
+
+  .shape-1 {
+    width: 200px;
+    height: 200px;
+    background: rgba(139, 92, 246, 0.1);
+    top: 20%;
+    left: 15%;
+    animation-delay: 0.2s;
+  }
+
+  .shape-2 {
+    width: 150px;
+    height: 150px;
+    background: rgba(59, 130, 246, 0.1);
+    top: 60%;
+    right: 20%;
+    animation-delay: 0.4s;
+  }
+
+  .shape-3 {
+    width: 120px;
+    height: 120px;
+    background: rgba(16, 185, 129, 0.1);
+    bottom: 30%;
+    left: 25%;
+    animation-delay: 0.6s;
+  }
+
+  .shape-4 {
+    width: 180px;
+    height: 180px;
+    background: rgba(245, 158, 11, 0.1);
+    top: 35%;
+    right: 35%;
+    animation-delay: 0.8s;
+  }
+
+  /* Growing circle mask */
+  .circle-mask {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: radial-gradient(circle, 
+      rgba(255, 255, 255, 0.02) 0%, 
+      rgba(255, 255, 255, 0.05) 50%, 
+      rgba(255, 255, 255, 0.1) 100%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: circleGrow 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    z-index: 50;
+  }
+
+  /* Title container */
+  .title-container {
+    position: absolute;
+    text-align: center;
+    z-index: 100;
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+    animation: titleAppear 1.2s cubic-bezier(0.25, 1, 0.5, 1) 0.8s forwards;
+  }
+
+  .malayalam-title {
+    font-family: 'Noto Sans Malayalam', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    animation: titleScale 2s cubic-bezier(0.25, 1, 0.5, 1) 1.5s forwards;
+  }
+
+  .subtitle {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.8);
+    margin: 12px 0 0 0;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+
+  /* Apple-style Animation Keyframes */
+  @keyframes backgroundFade {
+    0% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes floatShape {
+    0% { 
+      opacity: 0; 
+      transform: translateY(20px) scale(0.8); 
+    }
+    40% { 
+      opacity: 1; 
+      transform: translateY(0) scale(1); 
+    }
+    70% { 
+      opacity: 1; 
+      transform: translateY(-10px) scale(1.05); 
+    }
+    100% { 
+      opacity: 0; 
+      transform: translateY(-30px) scale(0.9); 
+    }
+  }
+
+  @keyframes circleGrow {
+    0% { 
+      width: 0; 
+      height: 0; 
+      opacity: 0; 
+    }
+    30% { 
+      width: 300px; 
+      height: 300px; 
+      opacity: 0.3; 
+    }
+    70% { 
+      width: 800px; 
+      height: 800px; 
+      opacity: 0.6; 
+    }
+    100% { 
+      width: 200vmax; 
+      height: 200vmax; 
+      opacity: 1; 
+    }
+  }
+
+  @keyframes titleAppear {
+    0% {
+      opacity: 0;
+      transform: scale(0.95) translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes titleScale {
+    0% { 
+      transform: scale(1); 
+    }
+    50% { 
+      transform: scale(1.02); 
+    }
+    100% { 
+      transform: scale(1.05); 
+      opacity: 0; 
+    }
+  }
+
+  @keyframes fadeOut {
+    0% { 
+      opacity: 1; 
+      visibility: visible; 
+    }
+    100% { 
+      opacity: 0; 
+      visibility: hidden; 
+    }
+  }
+
+  /* Hide main content during animation */
+  body.animation-active header,
+  body.animation-active .controls,
+  body.animation-active #map {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Mobile responsiveness for animation */
+  @media (max-width: 768px) {
+    .malayalam-title {
+      font-size: clamp(2.5rem, 12vw, 4rem);
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      font-size: clamp(0.75rem, 3vw, 0.95rem);
+      letter-spacing: 0.08em;
+    }
+
+    .shape {
+      filter: blur(30px);
+    }
+
+    .shape-1 { width: 150px; height: 150px; }
+    .shape-2 { width: 120px; height: 120px; }
+    .shape-3 { width: 100px; height: 100px; }
+    .shape-4 { width: 140px; height: 140px; }
+  }
+
+  @media (max-width: 480px) {
+    .malayalam-title {
+      font-size: clamp(2rem, 15vw, 3rem);
+    }
+
+    .subtitle {
+      font-size: clamp(0.7rem, 4vw, 0.85rem);
+    }
+
+    .shape {
+      filter: blur(25px);
+    }
+
+    .shape-1 { width: 120px; height: 120px; }
+    .shape-2 { width: 100px; height: 100px; }
+    .shape-3 { width: 80px; height: 80px; }
+    .shape-4 { width: 110px; height: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Apple-Style Opening Animation -->
+<div id="opening-animation" class="animation-overlay">
+  <!-- Soft gradient background -->
+  <div class="gradient-background"></div>
+  
+  <!-- Animated abstract shapes -->
+  <div class="floating-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+  
+  <!-- Growing circle mask -->
+  <div class="circle-mask"></div>
+  
+  <!-- Title container -->
+  <div class="title-container">
+    <h1 class="malayalam-title">നേർവഴി</h1>
+    <p class="subtitle">Straight Line Path Finder</p>
+  </div>
+</div>
+
+<header>
+  <h1>നേർവഴി</h1>
+</header>
+
+<div class="controls">
+  <input type="text" id="start" placeholder="Start Location">
+  <input type="text" id="end" placeholder="Destination Location">
+  
+  <div class="transport-controls">
+    <select id="transport-mode" onchange="updateSpeedForMode()">
+      <option value="car">🚗 Car</option>
+      <option value="bike">🚴 Bike</option>
+      <option value="auto">🛺 Auto</option>
+      <option value="frog">🐸 Frog Jumps</option>
+      <option value="aeroplane">✈️ Aeroplane</option>
+      <option value="jet">🚀 Jet</option>
+    </select>
+    
+    <div class="speed-input-container">
+      <input type="number" id="speed" min="1" max="5000" value="60" placeholder="Speed">
+      <span class="speed-unit">km/h</span>
+    </div>
+  </div>
+  
+  <button onclick="showPath()">Show Path</button>
+  
+  <div id="results" class="results-container" style="display: none;">
+    <div class="result-card">
+      <div class="result-icon">📏</div>
+      <div class="result-content">
+        <span class="result-label">Distance</span>
+        <span class="result-value" id="distance-value">0 km</span>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-icon">⏱️</div>
+      <div class="result-content">
+        <span class="result-label">Est. Time</span>
+        <span class="result-value" id="time-value">0m</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  let map;
+  let isMapInitialized = false;
+
+  // Initialize the opening animation
+  document.addEventListener('DOMContentLoaded', function() {
+    document.body.classList.add('animation-active');
+    startOpeningAnimation();
+  });
+
+  function startOpeningAnimation() {
+    // Apple-style animation sequence (total: 3 seconds)
+    setTimeout(() => {
+      const animationOverlay = document.getElementById('opening-animation');
+      
+      // Start fade out
+      animationOverlay.classList.add('fade-out');
+      
+      // Initialize map and show main content
+      setTimeout(() => {
+        initializeMap();
+        showMainContent();
+        
+        // Remove animation overlay from DOM
+        setTimeout(() => {
+          animationOverlay.remove();
+        }, 100);
+      }, 300);
+    }, 3000); // Wait for 3-second animation to complete
+  }
+
+  function initializeMap() {
+    if (!isMapInitialized) {
+      map = L.map('map').setView([20, 77], 4);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+      }).addTo(map);
+      isMapInitialized = true;
+    }
+  }
+
+  function showMainContent() {
+    document.body.classList.remove('animation-active');
+    
+    // Fade in main content
+    const header = document.querySelector('header');
+    const controls = document.querySelector('.controls');
+    const mapElement = document.getElementById('map');
+    
+    [header, controls, mapElement].forEach((element, index) => {
+      setTimeout(() => {
+        element.style.transition = 'opacity 0.6s ease-out';
+        element.style.opacity = '1';
+        element.style.pointerEvents = 'auto';
+      }, index * 150);
+    });
+  }
+
+  async function geocode(location) {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.length === 0) throw new Error("Location not found");
+    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+  }
+
+  // Default speeds for different transportation modes (km/h)
+  const DEFAULT_SPEEDS = {
+    car: 60,
+    bike: 40,
+    auto: 25,
+    frog: 5,
+    aeroplane: 800,
+    jet: 1500
+  };
+
+  function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const distance = R * c;
+    return distance;
+  }
+
+  function calculateEstimatedTime(distanceKm, speedKmh) {
+    const timeHours = distanceKm / speedKmh;
+    const hours = Math.floor(timeHours);
+    const minutes = Math.round((timeHours - hours) * 60);
+    
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    } else {
+      return `${minutes}m`;
+    }
+  }
+
+  function updateSpeedForMode() {
+    const modeSelect = document.getElementById('transport-mode');
+    const speedInput = document.getElementById('speed');
+    const selectedMode = modeSelect.value;
+    
+    if (DEFAULT_SPEEDS[selectedMode]) {
+      speedInput.value = DEFAULT_SPEEDS[selectedMode];
+    }
+  }
+
+  async function showPath() {
+    const startName = document.getElementById('start').value.trim();
+    const endName = document.getElementById('end').value.trim();
+
+    if (!startName || !endName) {
+      alert("Please enter both start and destination.");
+      return;
+    }
+
+    try {
+      const startCoord = await geocode(startName);
+      const endCoord = await geocode(endName);
+
+      // Clear old markers & lines
+      map.eachLayer((layer) => {
+        if (layer instanceof L.Marker || layer instanceof L.Polyline) {
+          map.removeLayer(layer);
+        }
+      });
+
+      const startMarker = L.marker(startCoord).addTo(map).bindPopup(`<b>${startName}</b>`).openPopup();
+      const endMarker = L.marker(endCoord).addTo(map).bindPopup(`<b>${endName}</b>`);
+
+      const line = L.polyline([startCoord, endCoord], { color: 'red', weight: 3, opacity: 0.8 }).addTo(map);
+      map.fitBounds(line.getBounds());
+
+      // Calculate and display distance and estimated time
+      const distance = calculateHaversineDistance(startCoord[0], startCoord[1], endCoord[0], endCoord[1]);
+      const speedInput = document.getElementById('speed');
+      const userSpeed = parseFloat(speedInput.value) || DEFAULT_SPEEDS.car;
+      const estimatedTime = calculateEstimatedTime(distance, userSpeed);
+      
+      const resultsElement = document.getElementById('results');
+      const distanceValue = document.getElementById('distance-value');
+      const timeValue = document.getElementById('time-value');
+      
+      distanceValue.textContent = `${distance.toFixed(2)} km`;
+      timeValue.textContent = estimatedTime;
+      resultsElement.style.display = 'flex';
+
+    } catch (error) {
+      alert("Error: " + error.message);
+      // Hide results display on error
+      document.getElementById('results').style.display = 'none';
+    }
+  }
+</script>
+
+</body>
+</html>
